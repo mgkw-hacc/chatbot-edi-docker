@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      VOICEVOX_URL: http://voicevox:50021
+      LOG_DIR: /app/logs
+    volumes:
+      # 対話ログの保存先（このフォルダの logs/ に出力されます）
+      - ./logs:/app/logs
+    depends_on:
+      - voicevox
+    restart: unless-stopped
+
+  voicevox:
+    # Apple Silicon などで CPU 版が動かない場合は README を参照
+    image: voicevox/voicevox_engine:cpu-latest
+    restart: unless-stopped
